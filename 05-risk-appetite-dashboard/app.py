@@ -162,11 +162,15 @@ def build_metrics_context(results):
 
 # ─── Groq AI ──────────────────────────────────────────────────────────────────
 
+GROQ_MODEL = "openai/gpt-oss-20b"
+
 def get_groq_client():
-    key = os.environ.get("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY","")
-    if not key:
-        return None
-    return Groq(api_key=key)
+    key = os.environ.get("GROQ_API_KEY", "")
+    try:
+        key = key or st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        pass
+    return Groq(api_key=key) if key else None
 
 def ai_committee_briefing(results):
     client = get_groq_client()
@@ -184,9 +188,10 @@ Write in formal financial services governance language suitable for a board or r
 """
     try:
         resp = client.chat.completions.create(
-            model="llama3-8b-8192",
-            messages=[{"role":"user","content":prompt}],
-            max_tokens=300,
+            model=GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=2048,
+            reasoning_effort="low",
         )
         return resp.choices[0].message.content.strip()
     except Exception as e:
@@ -213,16 +218,17 @@ Help users understand:
 
 Be concise, professional, and practical. Use plain English.
 """
-    messages = [{"role":"system","content":system}]
+    messages = [{"role": "system", "content": system}]
     for h in history[-6:]:
-        messages.append({"role":"user","content":h["user"]})
-        messages.append({"role":"assistant","content":h["assistant"]})
-    messages.append({"role":"user","content":user_msg})
+        messages.append({"role": "user", "content": h["user"]})
+        messages.append({"role": "assistant", "content": h["assistant"]})
+    messages.append({"role": "user", "content": user_msg})
     try:
         resp = client.chat.completions.create(
-            model="llama3-8b-8192",
+            model=GROQ_MODEL,
             messages=messages,
-            max_tokens=400,
+            max_tokens=2048,
+            reasoning_effort="low",
         )
         return resp.choices[0].message.content.strip()
     except Exception as e:
