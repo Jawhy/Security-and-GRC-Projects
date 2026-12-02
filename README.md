@@ -57,7 +57,7 @@ Risk-based vulnerability triage pipeline ingesting NVD CVSS vectors, EPSS exploi
 
 **Stack:** Python · XGBoost · SHAP · FastAPI · Streamlit
 **Frameworks:** CVSS v3.1/v4.0 · EPSS · CISA KEV · NIST CSF · ISO 42001
-
+**Repo:** [07-ai-vuln-prioritiser](https://github.com/Jawhy/07-ai-vuln-prioritiser) | **[Live Demo](https://sentinellabs-ai-vmaas.streamlit.app/)**
 
 ---
 
