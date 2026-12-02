@@ -48,11 +48,12 @@ def generate_vmaas_briefing(row) -> str:
         f"(1) Business risk in plain English, (2) Recommended SLA & immediate mitigation/patch steps, "
         f"and (3) Assurance/compliance note (ISO 27001 / NIST CSF)."
     )
-    chat = client.chat.completions.create(
+        chat = client.chat.completions.create(
         model="openai/gpt-oss-120b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
-        max_tokens=300,
+        max_tokens=2048,
+        reasoning_effort="low",
     )
     return chat.choices[0].message.content
 
@@ -150,11 +151,12 @@ if user_prompt := st.chat_input("e.g., What should our engineers patch first tod
         history = [{"role": "system", "content": system_msg}] + st.session_state.vmaas_messages[-6:]
         with st.chat_message("assistant"):
             with st.spinner("Analysing queue..."):
-                resp = client.chat.completions.create(
+                                resp = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
                     messages=history,
                     temperature=0.3,
-                    max_tokens=450,
+                    max_tokens=2048,
+                    reasoning_effort="low",
                 )
                 reply = resp.choices[0].message.content
                 st.markdown(reply)
