@@ -8,8 +8,8 @@ from model_engine import train_prioritisation_model, score_and_explain, FEATURES
 
 st.set_page_config(page_title="AI VMaaS Prioritisation Engine", layout="wide")
 
-st.title("AI-Enabled Vulnerability Management Engine")
-st.caption("SentinelLabs · Predictive Risk Prioritisation (CVSS + Live CISA KEV + EPSS + XGBoost + SHAP) & AI Advisory")
+st.title("AI-Enabled Vulnerability Management (VMaaS) Engine")
+st.caption("SentinelLabs · Predictive Risk Prioritisation (CVSS + Live CISA KEV + EPSS + XGBoost + SHAP) & AI Copilot")
 
 
 @st.cache_resource
@@ -22,8 +22,21 @@ def load_data():
     return get_enriched_vulnerabilities()
 
 
-def generate_vmaas_briefing(row) -> str:
+def get_groq_client():
     api_key = st.secrets.get("GROQ_API_KEY", os.getenv("GROQ_API_KEY"))
+    return Groq(api_key=api_key) if api_key else None
+
+
+def generate_vmaas_briefing(row) -> str:
+    client = get_groq_client()
+    if not client:
+        return (
+            f"**1. Business Risk:** {row['asset']} ({row['vendor']}) is affected by {row['cve_id']} "
+            f"(AI Priority: {row['ai_priority_score']}/100). Key risk factors: {row['shap_drivers']}.\n\n"
+            f"**2. Recommended Action:** {'Apply emergency vendor patch within 24–48 hours and restrict external management access.' if row['priority_tier'] == 'Immediate Action' else 'Schedule patching within standard 14-day maintenance window.'}\n\n"
+            f"**3. Assurance Note:** Document remediation evidence to satisfy ISO 27001 A.8.8 and NIST CSF PR.IP-12."
+        )
+
     prompt = (
         f"You are a senior managed security service (MSP) vulnerability analyst briefing a client.\n"
         f"Asset: {row['asset']} ({row['vendor']})\n"
@@ -35,16 +48,6 @@ def generate_vmaas_briefing(row) -> str:
         f"(1) Business risk in plain English, (2) Recommended SLA & immediate mitigation/patch steps, "
         f"and (3) Assurance/compliance note (ISO 27001 / NIST CSF)."
     )
-
-    if not api_key:
-        return (
-            f"**1. Business Risk:** {row['asset']} ({row['vendor']}) is affected by {row['cve_id']} "
-            f"(AI Priority: {row['ai_priority_score']}/100). Key risk factors: {row['shap_drivers']}.\n\n"
-            f"**2. Recommended Action:** {'Apply emergency vendor patch within 24–48 hours and restrict external management access.' if row['priority_tier'] == 'Immediate Action' else 'Schedule patching within standard 14-day maintenance window.'}\n\n"
-            f"**3. Assurance Note:** Document remediation evidence to satisfy ISO 27001 A.8.8 (Management of Technical Vulnerabilities) and NIST CSF PR.IP-12."
-        )
-
-    client = Groq(api_key=api_key)
     chat = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[{"role": "user", "content": prompt}],
@@ -112,7 +115,48 @@ with col_right:
     st.markdown("**Automated VMaaS Client Briefing (Groq AI)**")
     if st.button("Generate Remediation Advisory", type="primary"):
         with st.spinner("Generating client advisory..."):
-            briefing = generate_vmaas_briefing(selected_row)
-            st.info(briefing)
+            st.info(generate_vmaas_briefing(selected_row))
     else:
-        st.caption("Click above to generate an AI-assisted patch plan and ISO 27001 / NIST CSF assurance note for this asset.")
+        st.caption("Click above to generate an AI-assisted patch plan and ISO 27001 / NIST CSF assurance note.")
+
+st.divider()
+st.subheader("VMaaS Remediation Copilot")
+st.caption("Ask about next actions, patch sequencing, compensating controls, or client escalation emails based on the live scan queue.")
+
+if "vmaas_messages" not in st.session_state:
+    st.session_state.vmaas_messages = []
+
+for msg in st.session_state.vmaas_messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+if user_prompt := st.chat_input("e.g., What should our engineers patch first today and why?"):
+    st.session_state.vmaas_messages.append({"role": "user", "content": user_prompt})
+    with st.chat_message("user"):
+        st.markdown(user_prompt)
+
+    client = get_groq_client()
+    if not client:
+        reply = "Groq API key not configured. Add `GROQ_API_KEY` in Streamlit Secrets to enable the interactive copilot."
+    else:
+        queue_context = results_df[display_cols].to_markdown(index=False)
+        system_msg = (
+            "You are an AI Vulnerability Management (VMaaS) Copilot assisting MSP security engineers and clients. "
+            "Use the live prioritised vulnerability queue below (ranked by XGBoost + SHAP using CVSS, CISA KEV, EPSS, "
+            "and asset exposure/criticality) to give concrete, actionable remediation steps, compensating controls, "
+            "and compliance guidance (ISO 27001, NIST CSF). Keep responses concise and practical.\n\n"
+            f"LIVE VULNERABILITY QUEUE:\n{queue_context}"
+        )
+        history = [{"role": "system", "content": system_msg}] + st.session_state.vmaas_messages[-6:]
+        with st.chat_message("assistant"):
+            with st.spinner("Analysing queue..."):
+                resp = client.chat.completions.create(
+                    model="llama-3.3-70b-versatile",
+                    messages=history,
+                    temperature=0.3,
+                    max_tokens=450,
+                )
+                reply = resp.choices[0].message.content
+                st.markdown(reply)
+
+    st.session_state.vmaas_messages.append({"role": "assistant", "content": reply})
