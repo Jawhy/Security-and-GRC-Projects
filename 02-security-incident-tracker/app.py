@@ -304,21 +304,35 @@ def chart_cvss_dist(vulns):
 
 # ─── Groq AI ──────────────────────────────────────────────────────────────────
 
+GROQ_MODEL = "openai/gpt-oss-120b"
+
 def get_client():
-    key = os.environ.get("GROQ_API_KEY","")
-    try: key = key or st.secrets.get("GROQ_API_KEY","")
-    except Exception: pass
+    key = os.environ.get("GROQ_API_KEY", "")
+    try:
+        key = key or st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        pass
     return Groq(api_key=key) if key else None
 
 def ai_briefing(incidents, vulns):
     client = get_client()
-    if not client: return "⚠ Groq API key not configured."
+    if not client:
+        return "⚠ Groq API key not configured."
     ctx = build_context(incidents, vulns)
     try:
         resp = client.chat.completions.create(
-            model="openai/gpt-oss-120b",
-            messages=[{"role":"user","content":f"{README_CONTEXT}\n{ctx}\n\nWrite a concise security operations briefing (max 150 words) for a security committee. Include open critical items, SLA breaches, top vulnerabilities, and recommended priorities. Use formal cyber security language."}],
-            max_tokens=2048 reasoning_effort="low",
+            model=GROQ_MODEL,
+            messages=[{
+                "role": "user",
+                "content": (
+                    f"{README_CONTEXT}\n{ctx}\n\n"
+                    "Write a concise security operations briefing (max 150 words) for a security committee. "
+                    "Include open critical items, SLA breaches, top vulnerabilities, and recommended priorities. "
+                    "Use formal cyber security language."
+                ),
+            }],
+            max_tokens=2048,
+            reasoning_effort="low",
         )
         return resp.choices[0].message.content.strip()
     except Exception as e:
@@ -326,18 +340,26 @@ def ai_briefing(incidents, vulns):
 
 def ai_chat(user_msg, incidents, vulns, history):
     client = get_client()
-    if not client: return "⚠ Groq API key not configured."
-    ctx    = build_context(incidents, vulns)
-    system = (f"You are a cyber security operations analyst. {README_CONTEXT}\n{ctx}\n"
-              "Help users understand incidents, vulnerabilities, SLA status, and remediation priorities. "
-              "Reference ISO 27001, NIST CSF, CIS Controls, UK GDPR where relevant. Be concise and technical.")
-    messages = [{"role":"system","content":system}]
+    if not client:
+        return "⚠ Groq API key not configured."
+    ctx = build_context(incidents, vulns)
+    system = (
+        f"You are a cyber security operations analyst. {README_CONTEXT}\n{ctx}\n"
+        "Help users understand incidents, vulnerabilities, SLA status, and remediation priorities. "
+        "Reference ISO 27001, NIST CSF, CIS Controls, UK GDPR where relevant. Be concise and technical."
+    )
+    messages = [{"role": "system", "content": system}]
     for h in history[-6:]:
-        messages.append({"role":"user","content":h["user"]})
-        messages.append({"role":"assistant","content":h["assistant"]})
-    messages.append({"role":"user","content":user_msg})
+        messages.append({"role": "user", "content": h["user"]})
+        messages.append({"role": "assistant", "content": h["assistant"]})
+    messages.append({"role": "user", "content": user_msg})
     try:
-        resp = client.chat.completions.create(model="openai/gpt-oss-120b", messages=messages, max_tokens=2048)
+        resp = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=messages,
+            max_tokens=2048,
+            reasoning_effort="low",
+        )
         return resp.choices[0].message.content.strip()
     except Exception as e:
         return f"Error: {e}"
