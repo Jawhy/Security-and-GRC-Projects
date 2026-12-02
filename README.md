@@ -52,12 +52,13 @@ Validates vendor onboarding controls, applies materiality-based escalation logic
 
 ---
 
-### 🌐 Web Security Assessment Tool
+### 🎯 AI Vulnerability Prioritisation Engine
 *(Coming soon)*
-Automated domain security posture assessment checking HTTPS enforcement, TLS version, security headers, and DNSSEC configuration.
+Risk-based vulnerability triage pipeline ingesting NVD CVSS vectors, EPSS exploit probabilities, and CISA KEV feeds, scored with an XGBoost classifier, SHAP feature explanations, and a FastAPI inference endpoint.
 
-**Stack:** Python · Streamlit · Cloudflare Workers
-**Frameworks:** ISO 27001 · NIST CSF · CIS Controls
+**Stack:** Python · XGBoost · SHAP · FastAPI · Streamlit
+**Frameworks:** CVSS v3.1/v4.0 · EPSS · CISA KEV · NIST CSF · ISO 42001
+
 
 ---
 
@@ -66,8 +67,8 @@ Automated domain security posture assessment checking HTTPS enforcement, TLS ver
 | Area | Detail |
 |------|--------|
 | Languages | Python |
-| Frameworks | ISO 27001 · ISO 42001 · FCA SS2/21 · EBA GL/2019/02 · UK GDPR · NIST CSF · CIS Controls |
-| Tools | Streamlit · Matplotlib · Groq AI · Git |
+| Frameworks | ISO 27001 · ISO 42001 · FCA SS2/21 · EBA GL/2019/02 · UK GDPR · NIST CSF · CIS Controls · CVSS · EPSS · CISA KEV
+| Tools | Streamlit · FastAPI · XGBoost · SHAP · Matplotlib · Groq AI · Git · GitHub Actions
 | Deployment | Streamlit Community Cloud · Cloudflare Pages |
 
 ---
