@@ -139,7 +139,7 @@ if user_prompt := st.chat_input("e.g., What should our engineers patch first tod
     if not client:
         reply = "Groq API key not configured. Add `GROQ_API_KEY` in Streamlit Secrets to enable the interactive copilot."
     else:
-        queue_context = results_df[display_cols].to_markdown(index=False)
+        queue_context = results_df[display_cols].to_csv(index=False)
         system_msg = (
             "You are an AI Vulnerability Management (VMaaS) Copilot assisting MSP security engineers and clients. "
             "Use the live prioritised vulnerability queue below (ranked by XGBoost + SHAP using CVSS, CISA KEV, EPSS, "
