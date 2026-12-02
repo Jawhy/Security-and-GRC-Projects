@@ -316,9 +316,9 @@ def ai_briefing(incidents, vulns):
     ctx = build_context(incidents, vulns)
     try:
         resp = client.chat.completions.create(
-            model="llama3-8b-8192",
+            model="openai/gpt-oss-120b",
             messages=[{"role":"user","content":f"{README_CONTEXT}\n{ctx}\n\nWrite a concise security operations briefing (max 150 words) for a security committee. Include open critical items, SLA breaches, top vulnerabilities, and recommended priorities. Use formal cyber security language."}],
-            max_tokens=300,
+            max_tokens=2048 reasoning_effort="low",
         )
         return resp.choices[0].message.content.strip()
     except Exception as e:
@@ -337,7 +337,7 @@ def ai_chat(user_msg, incidents, vulns, history):
         messages.append({"role":"assistant","content":h["assistant"]})
     messages.append({"role":"user","content":user_msg})
     try:
-        resp = client.chat.completions.create(model="llama3-8b-8192", messages=messages, max_tokens=400)
+        resp = client.chat.completions.create(model="openai/gpt-oss-120b", messages=messages, max_tokens=2048)
         return resp.choices[0].message.content.strip()
     except Exception as e:
         return f"Error: {e}"
