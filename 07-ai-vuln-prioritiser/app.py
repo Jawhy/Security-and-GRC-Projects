@@ -8,7 +8,7 @@ from model_engine import train_prioritisation_model, score_and_explain, FEATURES
 
 st.set_page_config(page_title="AI VMaaS Prioritisation Engine", layout="wide")
 
-st.title("AI-Enabled Vulnerability Management (VMaaS) Engine")
+st.title("AI-Enabled Vulnerability Management Engine")
 st.caption("SentinelLabs · Predictive Risk Prioritisation (CVSS + Live CISA KEV + EPSS + XGBoost + SHAP) & AI Advisory")
 
 
