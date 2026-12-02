@@ -49,7 +49,7 @@ def generate_vmaas_briefing(row) -> str:
         f"and (3) Assurance/compliance note (ISO 27001 / NIST CSF)."
     )
     chat = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
         max_tokens=300,
@@ -151,7 +151,7 @@ if user_prompt := st.chat_input("e.g., What should our engineers patch first tod
         with st.chat_message("assistant"):
             with st.spinner("Analysing queue..."):
                 resp = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=history,
                     temperature=0.3,
                     max_tokens=450,
