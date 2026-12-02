@@ -53,7 +53,6 @@ Validates vendor onboarding controls, applies materiality-based escalation logic
 ---
 
 ### 🎯 AI Vulnerability Prioritisation Engine
-*(Coming soon)*
 Risk-based vulnerability triage pipeline ingesting NVD CVSS vectors, EPSS exploit probabilities, and CISA KEV feeds, scored with an XGBoost classifier, SHAP feature explanations, and a FastAPI inference endpoint.
 
 **Stack:** Python · XGBoost · SHAP · FastAPI · Streamlit
